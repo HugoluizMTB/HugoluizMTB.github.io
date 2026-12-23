@@ -88,7 +88,7 @@ let T=+(Q.get('t')??12),flash=0,bolt=[900,1],nextF=3,fps=60,scale=1;
 /* ---------- fbo */
 let FB={},vw=0,vh=0;
 function rt(w,h){const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,hf?gl.RGBA16F:gl.RGBA8,w,h,0,gl.RGBA,hf?gl.HALF_FLOAT:gl.UNSIGNED_BYTE,null);for(const[k,v]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);const f=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);return{t,f,w,h}}
-function size(){const dpr=Math.min(devicePixelRatio||1,small?1.6:1.5),w=innerWidth,h=innerHeight;cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);vw=w;vh=h;let iw=cv.width,ih=cv.height;const lim=(small?1.0e6:2.1e6)*scale,k=Math.min(1,Math.sqrt(lim/(iw*ih)));iw=Math.round(iw*k);ih=Math.round(ih*k);
+function size(){const w=innerWidth,h=innerHeight,dpr=Math.min(devicePixelRatio||1,small?1.6:2,Math.sqrt((small?2.2e6:5.2e6)/(w*h))),cw=Math.round(w*dpr),ch=Math.round(h*dpr);if(cv.width!==cw)cv.width=cw;if(cv.height!==ch)cv.height=ch;vw=w;vh=h;let iw=cv.width,ih=cv.height;const lim=(small?1.0e6:2.1e6)*scale,k=Math.min(1,Math.sqrt(lim/(iw*ih)));iw=Math.round(iw*k);ih=Math.round(ih*k);
  for(const k in FB){gl.deleteTexture(FB[k].t);gl.deleteFramebuffer(FB[k].f)}FB={m:rt(iw,ih),a:rt(iw>>2,ih>>2),a2:rt(iw>>2,ih>>2),b:rt(iw>>4,ih>>4),b2:rt(iw>>4,ih>>4)}}
 addEventListener('resize',size);size();
 /* ---------- projeção mundo→pixel (mesma câmera do Blender) */
@@ -199,7 +199,11 @@ addEventListener('pointermove',e=>{wake(0);if(ld){const dx=e.clientX-ld[0];ld[2]
 let lt=0,acc=0,cnt=0;const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;if(calm)S.play=false;
 function step(dt){T+=dt;if(S.play){S.p+=dt*.052;S.h+=dt*.62}else{S.p+=S.pv*dt;S.h+=S.hv*dt;const k=Math.exp(-dt*2.6);if(!g){S.pv*=k;S.hv*=k}if(S.tp!==null){const d=S.tp-S.p;S.p+=clamp(d*dt*1.6,-dt*.75,dt*.75);if(Math.abs(d)<.002){S.p=S.tp;S.tp=null}}}
  const q=1-Math.exp(-dt*2.5);S.mx+=((S.tx||0)-S.mx)*q;S.my+=((S.ty||0)-S.my)*q;frame(dt);ui();AU.tick(dt)}window.__AU=AU;
-function loop(t){const dt=Math.min(.1,(t-lt)/1000||.016);lt=t;step(dt);acc+=dt;cnt++;if(acc>2.5){const f=cnt/acc;acc=cnt=0;if(f<34&&scale>.35&&!document.hidden){scale*=.72;size()}}requestAnimationFrame(loop)}
+// nitidez automática: só mede fora dos carregamentos, exige lentidão repetida e volta a subir quando sobra folga
+let t0=1e12,bad=0,good=0,lim=1.6;const setScale=v=>{scale=v;size();frame(0)};
+function tune(f){if(f<32){good=0;if(++bad>=2&&scale>.4){bad=0;lim=scale/1.25;setScale(Math.max(.4,scale/1.25))}}else if(f>52){bad=0;if(++good>=2&&scale*1.25<=lim+.01){good=0;setScale(scale*1.25)}}else bad=good=0}
+window.__q=()=>({scale:+scale.toFixed(2),render:[FB.m.w,FB.m.h],tela:[cv.width,cv.height]});
+function loop(t){if(t0>1e11)t0=t;const dt=Math.min(.1,(t-lt)/1000||.016);lt=t;step(dt);acc+=dt;cnt++;if(busy||document.hidden||t-t0<4000){acc=cnt=0}else if(acc>2){tune(cnt/acc);acc=cnt=0}requestAnimationFrame(loop)}
 (async()=>{const J=[];ST.forEach((n,st)=>{for(let l=0;l<8;l++)if(has(`${n}_${l}l`))J.push([`${n}_${l}l`,b=>up(tLo,st*8+l,b)]);J.push([`${n}_8l`,b=>up(tAL,st,b)])});['dia','aurora','ocaso','nublado'].forEach((k,i)=>J.push(['sky_'+k,b=>up(tSk,i,b)]));J.push(['fire',b=>{gl.bindTexture(T2,tFi);gl.texImage2D(T2,0,R8,gl.RGBA,gl.UNSIGNED_BYTE,b)}]);
  let k=0,q=0;const bar=$('#bar');await Promise.all(Array.from({length:6},async()=>{while(q<J.length){const j=J[q++];try{j[1](await bmp(j[0]))}catch(e){console.error(j[0],e);window.__ERR=j[0]+e}bar.style.transform=`scaleX(${++k/J.length})`}}));
  setPlay(S.play);ui();wake();$('#load').classList.add('off');document.body.classList.add('ready');if(window.__TEST){window.__shot=async(p,h,o={})=>{S.p=p;S.h=h;S.play=false;if(o.t)T=o.t;const a=seg(mod(p,9));for(let i=0;i<2;i++){const l=[a.a,a.b];for(const st of l){if(!slot.some(s=>s.st===st&&s.ok)){const j=slot.findIndex(s=>!l.includes(s.st));busy=true;await fill(j,st)}}}busy=true;flash=o.f||0;for(let i=0;i<2;i++){frame(1);}ui();return[gl.getError(),window.__ERR||'']};window.__ok=1}else requestAnimationFrame(loop)})().catch(e=>{$('#msg').textContent='Falhou ao carregar: '+e;console.error(e)});
