@@ -17,17 +17,22 @@ svg{display:block;width:100%;height:100%;overflow:visible}#rs,#rh{transform-orig
 .bt{width:44px;height:44px;border:0;background:none;display:grid;place-items:center;border-radius:50%;cursor:pointer;pointer-events:auto;color:var(--ink)}.bt svg{width:18px;height:18px;fill:currentColor}.bt:focus-visible{outline:2px solid var(--oli);outline-offset:-2px}
 #play{position:absolute;left:calc(50% - 22px);top:calc(50% - 22px)}#snd{color:#ece8d8;filter:drop-shadow(0 1px 3px rgba(0,0,0,.7))}
 [aria-pressed=true] .a,[aria-pressed=false] .b{display:none}
-#me{position:fixed;left:calc(14px + env(safe-area-inset-left));bottom:calc(14px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:2px;opacity:0;transition:opacity .6s}
-.ready #me{opacity:1}.ready #me.idle{opacity:.6}.ready #me:hover,.ready #me:focus-within{opacity:1}.ready.clean #me{opacity:0;pointer-events:none}
-#me a{width:44px;height:44px;display:grid;place-items:center;border-radius:50%;color:#ece8d8}#me a:focus-visible{outline:2px solid #ece8d8;outline-offset:1px}#me svg{width:22px;height:22px;fill:currentColor;filter:drop-shadow(0 1px 3px rgba(0,0,0,.7))}
-#home span{grid-area:1/1;width:40px;height:40px;border-radius:50%;background:var(--pap);display:grid;place-items:center;box-shadow:0 2px 9px rgba(15,18,8,.4)}#home span svg{width:20px;height:20px;color:var(--ink);filter:none}#home img{grid-area:1/1;width:40px;height:40px;border-radius:50%;border:2px solid var(--pap);object-fit:cover}
+#me{position:fixed;left:calc(18px + env(safe-area-inset-left));bottom:calc(18px + env(safe-area-inset-bottom));display:flex;gap:12px}
+.gl{--a:-35deg;position:relative;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;color:#fff;isolation:isolate;opacity:0;
+background:radial-gradient(circle at 50% 115%,rgba(255,255,255,.20),rgba(255,255,255,.03) 58%);-webkit-backdrop-filter:blur(5px) saturate(1.7) brightness(1.08);backdrop-filter:blur(5px) saturate(1.7) brightness(1.08);
+box-shadow:0 8px 24px rgba(10,14,6,.30),0 1px 3px rgba(10,14,6,.28),inset 0 1px 1px rgba(255,255,255,.55),inset 0 -7px 12px -6px rgba(255,255,255,.38),inset 0 9px 14px -9px rgba(255,255,255,.5),inset 0 0 0 .5px rgba(255,255,255,.22);transition:opacity .6s,transform .45s cubic-bezier(.3,1.7,.5,1)}
+.gl.lg{backdrop-filter:url(#lente) blur(.6px) saturate(1.55) brightness(1.07)}
+.gl::before{content:"";position:absolute;inset:0;border-radius:50%;padding:1.4px;background:conic-gradient(from var(--a),rgba(255,255,255,.95),rgba(255,255,255,.10) 17%,rgba(255,255,255,.05) 36%,rgba(255,255,255,.72) 50%,rgba(255,255,255,.08) 64%,rgba(255,255,255,.12) 84%,rgba(255,255,255,.95));-webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);pointer-events:none}
+.gl svg{width:28px;height:28px;fill:currentColor;filter:drop-shadow(0 1px 2px rgba(0,0,0,.42))}
+.ready .gl{opacity:1}.ready.clean .gl{opacity:0;pointer-events:none}.gl:hover{transform:scale(1.09)}.gl:active{transform:scale(.94)}.gl:focus-visible{outline:2px solid #fff;outline-offset:3px}
 #load{position:fixed;inset:0;display:grid;place-content:center;gap:14px;background:#dcd8c4;transition:opacity 1.1s;text-align:center;font-size:15px}#load.off{opacity:0;pointer-events:none}#tr{width:180px;height:3px;background:#c2bda3;border-radius:2px;overflow:hidden}#bar{height:100%;background:var(--oli);transform:scaleX(0);transform-origin:left}
 </style></head><body>
 <canvas id="c" aria-label="Vale com rio, floresta e montanha que muda com a estação e a hora"></canvas>
 <div id="w"><div id="hub" aria-hidden="true"><div id="nm"></div><div id="hr"></div></div>
 <button class="bt" id="snd" aria-pressed="false" aria-label="Ligar som"><span class="a">/*I:speaker-slash*/</span><span class="b">/*I:speaker-high*/</span></button>
 <div id="dw"><div id="dial"><svg viewBox="0 0 600 600">/*DIAL*/</svg></div><button class="bt" id="play" aria-pressed="false" aria-label="Deixar o tempo correr"><span class="a">/*I:play*/</span><span class="b">/*I:pause*/</span></button></div></div>
-<nav id="me" aria-label="Hugo Luiz"><a id="home" href="https://hugoluizmtb.github.io/" title="Minha página" aria-label="Página do Hugo Luiz"><span>/*I:house*/</span><img src="https://github.com/HugoluizMTB.png?size=96" alt="" onerror="this.remove()"></a><a href="https://github.com/HugoluizMTB" target="_blank" rel="noopener" title="github.com/HugoluizMTB" aria-label="GitHub do Hugo Luiz">/*I:github-logo*/</a></nav>
+<svg width="0" height="0" style="position:absolute;width:0;height:0" aria-hidden="true"><filter id="lente" x="0" y="0" width="56" height="56" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feImage id="lmap" x="0" y="0" width="56" height="56" preserveAspectRatio="none" result="m"/><feDisplacementMap in="SourceGraphic" in2="m" scale="46" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
+<nav id="me" aria-label="Hugo Luiz"><a class="gl" href="https://hugoluizmtb.github.io/" title="Minha página" aria-label="Página do Hugo Luiz">/*I:house-fill*/</a><a class="gl" href="https://github.com/HugoluizMTB" target="_blank" rel="noopener" title="github.com/HugoluizMTB" aria-label="GitHub do Hugo Luiz">/*I:github-logo-fill*/</a></nav>
 <div id="load"><div id="msg">Carregando o vale</div><div id="tr"><div id="bar"></div></div></div>
 <!-- Cena renderizada no Blender (Cycles). Modelos, texturas e céus: Poly Haven e ambientCG (CC0).
 Ícones: Phosphor (MIT).
